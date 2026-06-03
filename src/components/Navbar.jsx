@@ -182,34 +182,44 @@ const Navbar = ({ onSelectCategory, onSearch }) => {
                 </a>
                 {/* <form className="d-flex" role="search" onSubmit={handleSearch} id="searchForm"> */}
                 <input
-                  className="form-control me-2"
-                  type="search"
-                  placeholder="Search"
-                  aria-label="Search"
-                  value={input}
-                  onChange={(e) => handleChange(e.target.value)}
-                  onFocus={() => setSearchFocused(true)} // Set searchFocused to true when search bar is focused
-                  onBlur={() => setSearchFocused(false)} // Set searchFocused to false when search bar loses focus
-                />
-                {showSearchResults && (
-                  <ul className="list-group">
-                    {searchResults.length > 0 ? (  
-                        searchResults.map((result) => (
-                          <li key={result.id} className="list-group-item">
-                            <a href={`/product/${result.id}`} className="search-result-link">
-                            <span>{result.name}</span>
-                            </a>
-                          </li>
-                        ))
-                    ) : (
-                      noResults && (
-                        <p className="no-results-message">
-                          No Prouduct with such Name
-                        </p>
-                      )
-                    )}
-                  </ul>
-                )}
+  className="form-control me-2"
+  type="search"
+  placeholder="Search"
+  aria-label="Search"
+  value={input}
+  onChange={(e) => handleChange(e.target.value)}
+  // FIX 1: Set visible on focus
+  onFocus={() => {
+    setSearchFocused(true);
+    if (input.length >= 1) setShowSearchResults(true);
+  }} 
+/>
+{showSearchResults && (
+  // FIX 2: Use an 'onMouseDown' workaround or overlay to prevent immediate focus lockouts
+  <ul className="list-group" style={{ position: "absolute", top: "100%", zIndex: 1000 }}>
+    {searchResults.length > 0 ? (  
+        searchResults.map((result) => (
+          // Use onMouseDown instead of onClick/href loops to bypass immediate blur overrides
+          <li 
+            key={result.id} 
+            className="list-group-item"
+            onMouseDown={() => {
+              window.location.href = `/product/${result.id}`;
+            }}
+          >
+            <span style={{ cursor: "pointer" }}>{result.name}</span>
+          </li>
+        ))
+    ) : (
+      noResults && (
+        <p className="no-results-message" style={{ padding: "10px", margin: 0 }}>
+          No Product with such Name
+        </p>
+      )
+    )}
+  </ul>
+)}
+
                 {/* <button
                   className="btn btn-outline-success"
                   onClick={handleSearch}
